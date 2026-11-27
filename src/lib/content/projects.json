@@ -35,12 +35,15 @@
 			"tagline": "Sel darah putih vs. virus.",
 			"category": "Game / Java 2D",
 			"theme": "tang"
+		},
+		{
+			"repo": "EComputer",
+			"theme": "volt"
 		}
 	],
 	"archive": [
 		"Savora-app",
 		"Machine-Learning",
-		"EComputer",
 		"WatchAnime-Website",
 		"WebProfil"
 	],
