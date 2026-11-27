@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+	--font-marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+	--font-mono: 'Cascadia Code', ui-monospace, Consolas, monospace;
+
+	--color-ink: #000000;
+	--color-paper: #ffffff;
+	--color-fog: #ededea;
+	--color-smoke: #5f5f5f;
+	--color-volt: #e3ff1c;
+	--color-hot: #ff3ea5;
+	--color-tang: #ff6a13;
+	--color-ultra: #4b1fff;
+
+	--animate-marquee: marquee var(--marquee-duration, 32s) linear infinite;
+	--animate-spin-slow: spin 16s linear infinite;
+	--animate-blink: blink 1s steps(1) infinite;
+
+	@keyframes marquee {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 5rem;
+	}
+	body {
+		@apply bg-paper font-sans text-ink antialiased;
+	}
+	::selection {
+		background: var(--color-volt);
+		color: var(--color-ink);
+	}
+	:focus-visible {
+		outline: 3px solid var(--color-hot);
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+		}
+	}
+}
+
+/* Judul besar: Archivo dipadatkan maksimal (wdth 62) dan tebal penuh. */
+@utility type-display {
+	font-stretch: 62%;
+	font-weight: 900;
+	text-transform: uppercase;
+	line-height: 0.84;
+	letter-spacing: -0.005em;
+}
+
+/* Label kecil gaya poster. */
+@utility type-label {
+	font-stretch: 100%;
+	font-weight: 600;
+	font-size: 0.6875rem;
+	line-height: 1.25;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* Tekstur semprot/grain untuk blok warna. */
+@utility grain {
+	position: relative;
+	isolation: isolate;
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+		mix-blend-mode: overlay;
+		opacity: 0.45;
+	}
+}
+
+/* Isi README dari GitHub. */
+.readme :where(pre) {
+	background: var(--color-ink);
+	color: var(--color-paper);
+	border-radius: 0;
+}
+.readme :where(img) {
+	display: inline-block;
+	margin: 0.25rem 0;
+}
+.readme :where(a) {
+	text-decoration-color: var(--color-hot);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+.readme :where(.anchor, .octicon) {
+	display: none;
+}

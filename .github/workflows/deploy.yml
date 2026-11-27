@@ -1,0 +1,51 @@
+name: Deploy ke GitHub Pages
+
+on:
+  # Setiap ada push ke main (termasuk dari tombol Publish di admin).
+  push:
+    branches: [main]
+  # Build ulang tiap hari supaya data GitHub (deskripsi, repo baru, aktivitas) tetap segar.
+  schedule:
+    - cron: '0 0 * * *'
+  # Bisa dijalankan manual dari tab Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+        env:
+          # Token bawaan Actions, supaya tidak kena batas 60 request/jam.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

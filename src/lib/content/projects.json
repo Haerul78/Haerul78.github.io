@@ -1,0 +1,59 @@
+{
+	"githubUsername": "Haerul78",
+	"newRepos": "hidden",
+	"featured": [
+		{
+			"repo": "Arknight-toolbox",
+			"title": "Arknights Toolbox",
+			"tagline": "Semua data operator dalam satu tab.",
+			"category": "Web app / Fan site",
+			"theme": "volt"
+		},
+		{
+			"repo": "mikro-photoshop-pcd",
+			"title": "Mikro Photoshop",
+			"tagline": "Pengolahan citra, tanpa Photoshop.",
+			"category": "Desktop app / Image processing",
+			"theme": "ink"
+		},
+		{
+			"repo": "CRM_Percetakan",
+			"title": "CRM Percetakan",
+			"tagline": "Order cetak rapi dari masuk sampai selesai.",
+			"category": "Web app / CRM",
+			"theme": "hot"
+		},
+		{
+			"repo": "Savora-Website",
+			"title": "Savora",
+			"category": "Web app / Laravel",
+			"theme": "fog"
+		},
+		{
+			"repo": "BodyDefense",
+			"title": "Body Defense",
+			"tagline": "Sel darah putih vs. virus.",
+			"category": "Game / Java 2D",
+			"theme": "tang"
+		}
+	],
+	"archive": [
+		"Savora-app",
+		"Machine-Learning",
+		"EComputer",
+		"WatchAnime-Website",
+		"WebProfil"
+	],
+	"hidden": [
+		"Haerul78",
+		"belajar-github",
+		"Whatsaap-Bot-Kuliah",
+		"Learn-JavaScript",
+		"Learn-PHP",
+		"Learn-Laravel",
+		"Learn-ExpressJS",
+		"Learn-React",
+		"Python",
+		"crm"
+	]
+}

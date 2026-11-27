@@ -1,0 +1,173 @@
+/**
+ * API kecil untuk halaman /admin. Hanya aktif saat `bun run dev`
+ * (apply: 'serve'), jadi tidak ikut ke website hasil build.
+ *
+ *   GET  /__admin/content   -> isi profile.json & projects.json
+ *   PUT  /__admin/content   -> simpan profile.json / projects.json
+ *   POST /__admin/upload    -> simpan file (gambar, .glb, .pdf) ke static/uploads
+ *   GET  /__admin/repos     -> daftar repo GitHub (pakai token kalau ada)
+ *   POST /__admin/publish   -> commit & push konten (memicu deploy GitHub Pages)
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { Plugin } from 'vite';
+import { githubToken } from './github-token.ts';
+
+const FILES = {
+	profile: 'src/lib/content/profile.json',
+	projects: 'src/lib/content/projects.json'
+} as const;
+const UPLOAD_DIR = 'static/uploads';
+const ALLOWED_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'svg', 'glb', 'pdf']);
+const MAX_BYTES = 40 * 1024 * 1024;
+/** Hanya folder ini yang ikut di-commit oleh tombol Publish. */
+const PUBLISH_PATHS = ['src/lib/content', 'static/uploads'];
+const exec = promisify(execFile);
+
+function readBody(req: IncomingMessage, limit = MAX_BYTES): Promise<Buffer> {
+	return new Promise((resolve, reject) => {
+		const chunks: Buffer[] = [];
+		let size = 0;
+		req.on('data', (chunk: Buffer) => {
+			size += chunk.length;
+			if (size > limit) {
+				reject(new Error('File terlalu besar (maks 40 MB).'));
+				req.destroy();
+				return;
+			}
+			chunks.push(chunk);
+		});
+		req.on('end', () => resolve(Buffer.concat(chunks)));
+		req.on('error', reject);
+	});
+}
+
+function send(res: ServerResponse, status: number, body: unknown) {
+	res.statusCode = status;
+	res.setHeader('content-type', 'application/json; charset=utf-8');
+	res.end(JSON.stringify(body));
+}
+
+function slug(name: string) {
+	return (
+		name
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 40) || 'file'
+	);
+}
+
+export function adminPlugin(): Plugin {
+	return {
+		name: 'cv-admin',
+		apply: 'serve',
+		configureServer(server) {
+			const root = server.config.root;
+			const abs = (p: string) => path.join(root, p);
+
+			server.middlewares.use('/__admin', async (req, res) => {
+				try {
+					// Header khusus memaksa browser melakukan preflight CORS, jadi situs lain
+					// tidak bisa diam-diam mengirim request ke API ini.
+					const site = req.headers['sec-fetch-site'];
+					if (req.headers['x-cv-admin'] !== '1' || (site && site !== 'same-origin')) {
+						return send(res, 403, { error: 'Ditolak.' });
+					}
+
+					const url = new URL(req.url ?? '/', 'http://localhost');
+
+					if (url.pathname === '/content' && req.method === 'GET') {
+						const [profile, projects] = await Promise.all([
+							readFile(abs(FILES.profile), 'utf8'),
+							readFile(abs(FILES.projects), 'utf8')
+						]);
+						return send(res, 200, { profile: JSON.parse(profile), projects: JSON.parse(projects) });
+					}
+
+					if (url.pathname === '/content' && req.method === 'PUT') {
+						const body = JSON.parse((await readBody(req, 2 * 1024 * 1024)).toString('utf8'));
+						for (const key of Object.keys(FILES) as (keyof typeof FILES)[]) {
+							const value = body[key];
+							if (value === undefined) continue;
+							if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+								return send(res, 400, { error: `Format ${key} tidak valid.` });
+							}
+							await writeFile(abs(FILES[key]), JSON.stringify(value, null, '\t') + '\n', 'utf8');
+						}
+						return send(res, 200, { ok: true });
+					}
+
+					if (url.pathname === '/repos' && req.method === 'GET') {
+						const projects = JSON.parse(await readFile(abs(FILES.projects), 'utf8'));
+						const headers: Record<string, string> = {
+							Accept: 'application/vnd.github+json',
+							'User-Agent': 'cv-admin'
+						};
+						const token = githubToken();
+						if (token) headers.Authorization = `Bearer ${token}`;
+						const gh = await fetch(
+							`https://api.github.com/users/${encodeURIComponent(projects.githubUsername)}/repos?per_page=100&sort=pushed&type=owner`,
+							{ headers }
+						);
+						if (!gh.ok) {
+							const limited = gh.status === 403 || gh.status === 429;
+							return send(res, gh.status, {
+								error: limited
+									? 'Batas request GitHub habis. Login GitHub CLI (gh auth login) atau set GITHUB_TOKEN, lalu restart dev server.'
+									: `GitHub menjawab ${gh.status}.`
+							});
+						}
+						return send(res, 200, await gh.json());
+					}
+
+					if (url.pathname === '/publish' && req.method === 'POST') {
+						const git = async (...args: string[]) =>
+							(await exec('git', args, { cwd: root, timeout: 60_000 })).stdout.trim();
+
+						const changed = await git('status', '--porcelain', '--', ...PUBLISH_PATHS);
+						if (!changed) {
+							const ahead = await git('rev-list', '--count', '@{u}..HEAD').catch(() => '0');
+							if (ahead === '0') {
+								return send(res, 200, { ok: true, message: 'Tidak ada perubahan baru. Website online sudah versi terbaru.' });
+							}
+						} else {
+							await git('add', '--', ...PUBLISH_PATHS);
+							await git('commit', '-m', 'Update konten CV lewat admin', '--', ...PUBLISH_PATHS);
+						}
+						await git('push');
+						const remote = await git('remote', 'get-url', 'origin').catch(() => '');
+						const repo = remote.match(/github\.com[:/](.+?)(\.git)?$/)?.[1];
+						return send(res, 200, {
+							ok: true,
+							message: 'Terkirim! Website online ter-update sekitar 1–2 menit lagi.',
+							actionsUrl: repo ? `https://github.com/${repo}/actions` : null
+						});
+					}
+
+					if (url.pathname === '/upload' && req.method === 'POST') {
+						const original = url.searchParams.get('name') ?? '';
+						const ext = path.extname(original).slice(1).toLowerCase();
+						if (!ALLOWED_EXT.has(ext)) {
+							return send(res, 400, {
+								error: `Tipe file .${ext || '?'} tidak didukung. Pakai: ${[...ALLOWED_EXT].join(', ')}.`
+							});
+						}
+						const data = await readBody(req);
+						const name = `${slug(path.basename(original, path.extname(original)))}-${Date.now().toString(36)}.${ext}`;
+						await mkdir(abs(UPLOAD_DIR), { recursive: true });
+						await writeFile(path.join(abs(UPLOAD_DIR), name), data);
+						return send(res, 200, { path: `/uploads/${name}` });
+					}
+
+					send(res, 404, { error: 'Tidak ditemukan.' });
+				} catch (err) {
+					send(res, 500, { error: err instanceof Error ? err.message : String(err) });
+				}
+			});
+		}
+	};
+}
