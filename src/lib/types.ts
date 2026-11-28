@@ -99,8 +99,6 @@ export interface Social {
 }
 
 export interface Profile {
-	/** Sapaan kecil di atas nama, mis. "Halo, saya". */
-	greeting: string;
 	name: string;
 	initials: string;
 	role: string;
@@ -125,6 +123,8 @@ export interface Profile {
 	siteUrl: string;
 	socials: Social[];
 	fun: {
+		/** Path model .glb untuk blob di hero. Kosong = blob 3D bawaan. */
+		heroModel: string;
 		playground: boolean;
 		keycaps: string[];
 	};

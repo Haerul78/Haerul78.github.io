@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Profile } from '#lib/types.ts';
 	import { uploadFile, workshopAssets, type UploadDest } from './api.ts';
+	import Upload from './Upload.svelte';
 
 	let { profile = $bindable() }: { profile: Profile } = $props();
 
@@ -43,10 +44,26 @@
 </script>
 
 <div class="grid max-w-3xl gap-10">
-	<section class="space-y-4">
-		<h2 class="text-2xl font-black uppercase [font-stretch:75%]">Hero: Retro CRT Workshop</h2>
+	<section class="space-y-3">
+		<h2 class="text-2xl font-black uppercase [font-stretch:75%]">Model 3D di hero</h2>
 		<p class="text-sm text-smoke">
-			Model Blender untuk hero. Selama file belum ada, website memakai <b>placeholder sementara</b>
+			Kosong = blob 3D bawaan. Mau pakai model sendiri dari Blender? Export lewat
+			<b>File → Export → glTF 2.0</b>, pilih format <b>glTF Binary (.glb)</b>, lalu unggah di sini.
+		</p>
+		<Upload
+			bind:value={profile.fun.heroModel}
+			label="File .glb"
+			accept=".glb,model/gltf-binary"
+			preview="none"
+		/>
+	</section>
+
+	<section class="space-y-4">
+		<h2 class="text-2xl font-black uppercase [font-stretch:75%]">Section Retro CRT Workshop</h2>
+		<p class="text-sm text-smoke">
+			Model Blender untuk section Workshop (di bawah Skill). Selama file belum ada, website memakai <b
+				>placeholder sementara</b
+			>
 			dari bentuk sederhana. Export dari Blender: <b>File → Export → glTF 2.0</b>, format
 			<b>glTF Binary (.glb)</b>. Beri nama mesh layar <code>Screen_Main</code>,
 			<code>Screen_Secondary</code>, dan

@@ -4,6 +4,7 @@
 	import Marquee from '#lib/components/Marquee.svelte';
 	import About from '#lib/components/About.svelte';
 	import Skills from '#lib/components/Skills.svelte';
+	import WorkshopSection from '#lib/components/WorkshopSection.svelte';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import AllProjects from '#lib/components/AllProjects.svelte';
@@ -45,7 +46,7 @@
 	{@html jsonLdTag}
 </svelte:head>
 
-<Hero stats={data.stats} activity={data.activity} cv={data.cv} workshop={data.workshop} />
+<Hero stats={data.stats} activity={data.activity} cv={data.cv} />
 
 <Marquee />
 
@@ -54,6 +55,8 @@
 </div>
 
 <Skills usage={data.skillProjects} />
+
+<WorkshopSection activity={data.activity} workshop={data.workshop} />
 
 <section
 	id="projects"

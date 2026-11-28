@@ -10,15 +10,15 @@ Online: **https://haerul78.github.io**
 1. Jalankan `bun run dev`, lalu buka **http://localhost:5173/admin**
 2. Edit lewat tab:
 
-| Tab                     | Isi                                                           | File                                    |
-| ----------------------- | ------------------------------------------------------------- | --------------------------------------- |
-| Project                 | Status repo, urutan, kategori, cover, galeri, studi kasus     | `projects.json`                         |
-| Profil & CV             | Nama, intro, fokus, bio, arah karier, kontak, sosmed, file CV | `profile.json`                          |
-| Skill                   | Skill utama & kategori skill                                  | `skills.json`                           |
-| Pengalaman              | Kerja, magang, freelance, organisasi                          | `experience.json`                       |
-| Pendidikan & Sertifikat | Pendidikan, sertifikat, pelatihan, penghargaan, kompetisi     | `education.json`, `certifications.json` |
-| Perjalanan              | Timeline perkembangan teknis                                  | `journey.json`                          |
-| 3D                      | Model `.glb` & gambar fallback hero, playground keycap        | `profile.json`                          |
+| Tab                     | Isi                                                                   | File                                    |
+| ----------------------- | --------------------------------------------------------------------- | --------------------------------------- |
+| Project                 | Status repo, urutan, kategori, cover, galeri, studi kasus             | `projects.json`                         |
+| Profil & CV             | Nama, intro, fokus, bio, arah karier, kontak, sosmed, file CV         | `profile.json`                          |
+| Skill                   | Skill utama & kategori skill                                          | `skills.json`                           |
+| Pengalaman              | Kerja, magang, freelance, organisasi                                  | `experience.json`                       |
+| Pendidikan & Sertifikat | Pendidikan, sertifikat, pelatihan, penghargaan, kompetisi             | `education.json`, `certifications.json` |
+| Perjalanan              | Timeline perkembangan teknis                                          | `journey.json`                          |
+| 3D                      | Model blob hero, model & fallback section Workshop, playground keycap | `profile.json`                          |
 
 3. Klik **Simpan** (Ctrl+S) untuk melihat hasilnya di website lokal, lalu **Publish** supaya website online ikut berubah.
 
@@ -41,9 +41,9 @@ Tab **Profil & CV** → **File CV (PDF)** → pilih file. File disimpan sebagai 
 (atau taruh manual di lokasi itu dan isi `"cvUrl": "/cv/cv.pdf"` di `profile.json`).
 Tombol **Download CV** hanya muncul kalau file tersebut benar-benar ada saat build.
 
-### Hero 3D: Retro CRT Workshop (Blender)
+### Section Retro CRT Workshop (Blender)
 
-Hero memakai scene Threlte (three.js untuk Svelte) di `src/lib/components/3d/`.
+Section Workshop (di bawah Skill, `src/lib/components/WorkshopSection.svelte`) memakai scene Threlte (three.js untuk Svelte) di `src/lib/components/3d/`. Hero tetap memakai blob 3D (`src/lib/three/hero.ts`).
 **Selama model belum ada, yang tampil adalah placeholder sementara** dari bentuk sederhana
 (`src/lib/three/crt/placeholder.ts`). Begitu file model ada, placeholder otomatis diganti.
 
@@ -82,8 +82,8 @@ src/lib/content/      Data (JSON) yang diedit lewat admin
 src/lib/data/         Modul TypeScript yang membaca data + label kategori
 src/lib/server/       Penggabungan data + GitHub API (hanya saat build)
 src/lib/components/   Komponen UI (Hero, About, Skills, ProjectCard, AllProjects, Resume, ...)
-src/lib/components/3d/ Scene hero Threlte (RetroWorkshop, CRTScene, CRTModel, lighting, fallback)
-src/lib/three/        Kode three.js murni (layar CRT, placeholder, playground keycap)
+src/lib/components/3d/ Scene Threlte section Workshop (RetroWorkshop, CRTScene, CRTModel, lighting, fallback)
+src/lib/three/        Kode three.js murni (blob hero, layar CRT, placeholder, playground keycap)
 src/routes/(site)/    Halaman publik: beranda & detail project
 src/routes/admin/     Panel admin (hanya aktif di dev)
 scripts/              API admin (Vite plugin) & helper token GitHub

@@ -1,5 +1,4 @@
 {
-	"greeting": "Halo, saya",
 	"name": "Haerul Rahman Nuryadin",
 	"initials": "HRN",
 	"role": "Fullstack developer",
@@ -41,6 +40,7 @@
 		}
 	],
 	"fun": {
+		"heroModel": "",
 		"playground": true,
 		"keycaps": [
 			"H",
