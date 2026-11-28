@@ -2,8 +2,8 @@
  * API kecil untuk halaman /admin. Hanya aktif saat `bun run dev`
  * (apply: 'serve'), jadi tidak ikut ke website hasil build.
  *
- *   GET  /__admin/content   -> isi profile.json & projects.json
- *   PUT  /__admin/content   -> simpan profile.json / projects.json
+ *   GET  /__admin/content   -> isi semua file di src/lib/content
+ *   PUT  /__admin/content   -> simpan file konten yang dikirim
  *   POST /__admin/upload    -> simpan file (gambar, .glb, .pdf) ke static/uploads
  *   GET  /__admin/repos     -> daftar repo GitHub (pakai token kalau ada)
  *   POST /__admin/publish   -> commit & push konten (memicu deploy GitHub Pages)
@@ -18,13 +18,18 @@ import { githubToken } from './github-token.ts';
 
 const FILES = {
 	profile: 'src/lib/content/profile.json',
-	projects: 'src/lib/content/projects.json'
+	projects: 'src/lib/content/projects.json',
+	skills: 'src/lib/content/skills.json',
+	experience: 'src/lib/content/experience.json',
+	education: 'src/lib/content/education.json',
+	certifications: 'src/lib/content/certifications.json',
+	journey: 'src/lib/content/journey.json'
 } as const;
 const UPLOAD_DIR = 'static/uploads';
 const ALLOWED_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'svg', 'glb', 'pdf']);
 const MAX_BYTES = 40 * 1024 * 1024;
 /** Hanya folder ini yang ikut di-commit oleh tombol Publish. */
-const PUBLISH_PATHS = ['src/lib/content', 'static/uploads'];
+const PUBLISH_PATHS = ['src/lib/content', 'static/uploads', 'static/cv'];
 const exec = promisify(execFile);
 
 function readBody(req: IncomingMessage, limit = MAX_BYTES): Promise<Buffer> {
@@ -81,11 +86,13 @@ export function adminPlugin(): Plugin {
 					const url = new URL(req.url ?? '/', 'http://localhost');
 
 					if (url.pathname === '/content' && req.method === 'GET') {
-						const [profile, projects] = await Promise.all([
-							readFile(abs(FILES.profile), 'utf8'),
-							readFile(abs(FILES.projects), 'utf8')
-						]);
-						return send(res, 200, { profile: JSON.parse(profile), projects: JSON.parse(projects) });
+						const entries = await Promise.all(
+							Object.entries(FILES).map(async ([key, file]) => [
+								key,
+								JSON.parse(await readFile(abs(file), 'utf8'))
+							])
+						);
+						return send(res, 200, Object.fromEntries(entries));
 					}
 
 					if (url.pathname === '/content' && req.method === 'PUT') {
@@ -132,7 +139,10 @@ export function adminPlugin(): Plugin {
 						if (!changed) {
 							const ahead = await git('rev-list', '--count', '@{u}..HEAD').catch(() => '0');
 							if (ahead === '0') {
-								return send(res, 200, { ok: true, message: 'Tidak ada perubahan baru. Website online sudah versi terbaru.' });
+								return send(res, 200, {
+									ok: true,
+									message: 'Tidak ada perubahan baru. Website online sudah versi terbaru.'
+								});
 							}
 						} else {
 							await git('add', '--', ...PUBLISH_PATHS);
@@ -157,6 +167,13 @@ export function adminPlugin(): Plugin {
 							});
 						}
 						const data = await readBody(req);
+						// CV selalu disimpan di static/cv/cv.pdf supaya gampang diganti.
+						if (url.searchParams.get('dest') === 'cv') {
+							if (ext !== 'pdf') return send(res, 400, { error: 'CV harus berupa file PDF.' });
+							await mkdir(abs('static/cv'), { recursive: true });
+							await writeFile(abs('static/cv/cv.pdf'), data);
+							return send(res, 200, { path: '/cv/cv.pdf' });
+						}
 						const name = `${slug(path.basename(original, path.extname(original)))}-${Date.now().toString(36)}.${ext}`;
 						await mkdir(abs(UPLOAD_DIR), { recursive: true });
 						await writeFile(path.join(abs(UPLOAD_DIR), name), data);

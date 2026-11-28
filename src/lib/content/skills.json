@@ -1,0 +1,51 @@
+{
+	"primary": ["TypeScript", "React", "Laravel", "Kotlin", "Tailwind CSS", "Supabase"],
+	"groups": [
+		{
+			"id": "frontend",
+			"label": "Frontend",
+			"items": [
+				"React",
+				"Inertia.js",
+				"SvelteKit",
+				"Next.js",
+				"Tailwind CSS",
+				"React Router",
+				"TanStack Query",
+				"Zustand",
+				"three.js",
+				"HTML & CSS"
+			]
+		},
+		{
+			"id": "backend",
+			"label": "Backend",
+			"items": ["Laravel", "Supabase", "Midtrans Snap", "Express.js"]
+		},
+		{
+			"id": "database",
+			"label": "Database",
+			"items": ["PostgreSQL", "SQLite"]
+		},
+		{
+			"id": "mobile-desktop",
+			"label": "Mobile & desktop",
+			"items": ["Jetpack Compose", "Material 3", "Ktor", "WinForms (.NET)"]
+		},
+		{
+			"id": "languages",
+			"label": "Bahasa pemrograman",
+			"items": ["TypeScript", "JavaScript", "PHP", "Kotlin", "Java", "C#", "Python"]
+		},
+		{
+			"id": "tools",
+			"label": "Tools",
+			"items": ["Git & GitHub", "Vite", "Composer", "Gradle", "GitHub Actions"]
+		},
+		{
+			"id": "additional",
+			"label": "Lainnya",
+			"items": ["Pengolahan citra digital", "Regresi linear (scikit-learn, pandas)"]
+		}
+	]
+}

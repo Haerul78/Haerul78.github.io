@@ -1,10 +1,6 @@
-/**
- * Pilihan project diambil dari src/lib/content/projects.json.
- * Cara paling gampang mengubahnya: jalankan `bun run dev` lalu buka /admin.
- */
+/** Daftar project dari src/lib/content/projects.json. Edit lewat /admin saat `bun run dev`. */
 import data from '#lib/content/projects.json';
 import type { ProjectsContent } from '#lib/types.ts';
 
 export const projectsContent = data as ProjectsContent;
 export const githubUsername = projectsContent.githubUsername;
-export const featuredProjects = projectsContent.featured;

@@ -1,22 +1,28 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	const dev = import.meta.env.DEV;
 	import { resolve } from '$app/paths';
-	import type { FeaturedProjectConfig, Profile, ProjectsContent } from '#lib/types.ts';
-	import { loadContent, publishContent, saveContent } from './api.ts';
+	import type { ProjectEntry, ProjectsContent } from '#lib/types.ts';
+	import { loadContent, publishContent, saveContent, type Content } from './api.ts';
 	import ProjectsPanel from './ProjectsPanel.svelte';
 	import ProfilePanel from './ProfilePanel.svelte';
+	import SkillsPanel from './SkillsPanel.svelte';
+	import ResumePanel from './ResumePanel.svelte';
 	import FunPanel from './FunPanel.svelte';
 
-	type Tab = 'projects' | 'profile' | 'fun';
+	const dev = import.meta.env.DEV;
+
+	type Tab = 'projects' | 'profile' | 'skills' | 'experience' | 'education' | 'journey' | 'fun';
 	const tabs: { id: Tab; label: string }[] = [
 		{ id: 'projects', label: 'Project' },
 		{ id: 'profile', label: 'Profil & CV' },
+		{ id: 'skills', label: 'Skill' },
+		{ id: 'experience', label: 'Pengalaman' },
+		{ id: 'education', label: 'Pendidikan & Sertifikat' },
+		{ id: 'journey', label: 'Perjalanan' },
 		{ id: 'fun', label: '3D' }
 	];
 
-	let profile = $state<Profile | null>(null);
-	let projects = $state<ProjectsContent | null>(null);
+	let content = $state<Content | null>(null);
 	let saved = $state('');
 	let tab = $state<Tab>('projects');
 	let loadError = $state('');
@@ -27,37 +33,35 @@
 	}>({ kind: 'idle' });
 	const busy = $derived(status.kind === 'saving' || status.kind === 'publishing');
 
-	const serialize = (p: Profile, pr: ProjectsContent) => JSON.stringify({ profile: p, projects: pr });
-	const current = $derived(profile && projects ? serialize(profile, projects) : '');
+	const current = $derived(content ? JSON.stringify(content) : '');
 	const dirty = $derived(current !== '' && current !== saved);
 
-	/** Buang kolom kosong supaya nilai otomatis dari GitHub tetap dipakai. */
+	/** Buang kolom string kosong supaya nilai otomatis dari GitHub tetap dipakai. */
 	function cleanProjects(p: ProjectsContent): ProjectsContent {
 		return {
 			...p,
-			featured: p.featured.map(
-				(f) =>
+			items: p.items.map(
+				(item) =>
 					Object.fromEntries(
-						Object.entries(f)
+						Object.entries(item)
 							.map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v])
-							.filter(([, v]) => v !== '' && v !== undefined)
-					) as unknown as FeaturedProjectConfig
+							.filter(
+								([, v]) => v !== '' && v !== undefined && !(Array.isArray(v) && v.length === 0)
+							)
+					) as unknown as ProjectEntry
 			)
 		};
 	}
 
 	async function save() {
-		if (!profile || !projects || busy) return;
+		if (!content || busy) return;
 		status = { kind: 'saving' };
 		try {
-			const next = {
-				profile: $state.snapshot(profile) as Profile,
-				projects: cleanProjects($state.snapshot(projects) as ProjectsContent)
-			};
+			const snap = $state.snapshot(content) as Content;
+			const next: Content = { ...snap, projects: cleanProjects(snap.projects) };
 			await saveContent(next);
-			profile = next.profile;
-			projects = next.projects;
-			saved = serialize(next.profile, next.projects);
+			content = next;
+			saved = JSON.stringify(next);
 			status = { kind: 'ok', message: 'Tersimpan. Website lokal sudah ikut berubah.' };
 		} catch (err) {
 			status = { kind: 'error', message: err instanceof Error ? err.message : String(err) };
@@ -82,9 +86,8 @@
 		if (!dev) return;
 		loadContent()
 			.then((c) => {
-				profile = c.profile;
-				projects = c.projects;
-				saved = serialize(c.profile, c.projects);
+				content = c;
+				saved = JSON.stringify(c);
 			})
 			.catch((err) => (loadError = err instanceof Error ? err.message : String(err)));
 	});
@@ -114,7 +117,7 @@
 {#if !dev}
 	<div class="grid min-h-screen place-items-center p-8 text-center">
 		<div>
-			<h1 class="type-display text-6xl">Admin offline</h1>
+			<h1 class="text-6xl type-display">Admin offline</h1>
 			<p class="mt-4 max-w-sm">
 				Panel admin hanya jalan di komputermu. Jalankan <code>bun run dev</code>, lalu buka
 				<code>localhost:5173/admin</code>.
@@ -123,15 +126,19 @@
 	</div>
 {:else}
 	<header class="sticky top-0 z-40 bg-ink text-paper">
-		<div class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3 sm:px-8">
+		<div
+			class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3 sm:px-8"
+		>
 			<p class="text-xl font-black uppercase [font-stretch:70%]">
 				Admin CV <span class="text-volt">●</span>
 			</p>
-			<nav class="flex gap-1" aria-label="Bagian admin">
+			<nav class="flex flex-wrap gap-1" aria-label="Bagian admin">
 				{#each tabs as t (t.id)}
 					<button
 						type="button"
-						class="px-3 py-1.5 text-sm font-bold uppercase {tab === t.id ? 'bg-volt text-ink' : 'hover:bg-paper/10'}"
+						class="px-3 py-1.5 text-xs font-bold uppercase {tab === t.id
+							? 'bg-volt text-ink'
+							: 'hover:bg-paper/10'}"
 						aria-current={tab === t.id ? 'page' : undefined}
 						onclick={() => (tab = t.id)}
 					>
@@ -139,7 +146,7 @@
 					</button>
 				{/each}
 			</nav>
-			<div class="ml-auto flex items-center gap-4">
+			<div class="ml-auto flex flex-wrap items-center gap-4">
 				<p class="text-xs" role="status" aria-live="polite">
 					{#if status.kind === 'saving'}
 						Menyimpan…
@@ -152,11 +159,15 @@
 					{:else if status.kind === 'ok'}
 						{status.message}
 						{#if status.link}
-							<a href={status.link} target="_blank" rel="noopener noreferrer" class="underline">Lihat progres</a>
+							<a href={status.link} target="_blank" rel="noopener noreferrer" class="underline"
+								>Lihat progres</a
+							>
 						{/if}
 					{/if}
 				</p>
-				<a href={resolve('/(site)')} target="_blank" class="text-xs font-semibold underline">Lihat website</a>
+				<a href={resolve('/(site)')} target="_blank" class="text-xs font-semibold underline"
+					>Lihat website</a
+				>
 				<button
 					type="button"
 					class="bg-volt px-4 py-2 text-sm font-black text-ink uppercase disabled:opacity-40"
@@ -181,19 +192,24 @@
 	<main class="mx-auto max-w-[90rem] px-5 py-10 sm:px-8">
 		{#if loadError}
 			<p class="border-2 border-hot p-4" role="alert">Gagal membaca data: {loadError}</p>
-		{:else if !profile || !projects}
+		{:else if !content}
 			<p>Memuat…</p>
 		{:else if tab === 'projects'}
-			<ProjectsPanel bind:content={projects} />
+			<ProjectsPanel bind:content={content.projects} />
 		{:else if tab === 'profile'}
-			<ProfilePanel bind:profile />
+			<ProfilePanel bind:profile={content.profile} />
+		{:else if tab === 'skills'}
+			<SkillsPanel bind:skills={content.skills} />
+		{:else if tab === 'experience' || tab === 'education' || tab === 'journey'}
+			<ResumePanel bind:content section={tab} />
 		{:else}
-			<FunPanel bind:profile />
+			<FunPanel bind:profile={content.profile} />
 		{/if}
 
 		<p class="mt-16 border-t border-ink/15 pt-4 text-xs text-smoke">
-			Perubahan disimpan ke <code>src/lib/content/*.json</code> dan file unggahan ke
-			<code>static/uploads/</code>. Klik <b>Publish</b> supaya website online (GitHub Pages) ikut berubah.
+			Perubahan disimpan ke <code>src/lib/content/*.json</code>, gambar ke
+			<code>static/uploads/</code>, dan CV ke
+			<code>static/cv/cv.pdf</code>. Klik <b>Publish</b> supaya website online (GitHub Pages) ikut berubah.
 			Shortcut: Ctrl+S untuk simpan.
 		</p>
 	</main>

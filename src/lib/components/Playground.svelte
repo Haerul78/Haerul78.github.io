@@ -51,7 +51,7 @@
 	<div class="mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 lg:px-12 lg:pt-20">
 		<div class="flex flex-wrap items-end justify-between gap-6">
 			<div>
-				<h2 class="type-display text-[clamp(3.5rem,9vw,8rem)]">Main dulu.</h2>
+				<h2 class="text-[clamp(3.5rem,9vw,8rem)] type-display">Main dulu.</h2>
 				<p class="mt-3 max-w-sm">
 					Seret keycap untuk melempar, atau klik meja buat bikin gempa kecil.
 				</p>
@@ -86,7 +86,9 @@
 			<canvas
 				bind:this={canvas}
 				class="absolute inset-0 size-full touch-pan-y"
-				aria-label="Playground 3D: keycap bertuliskan {profile.fun.keycaps.join(', ')} yang bisa diseret dan dilempar."
+				aria-label="Playground 3D: keycap bertuliskan {profile.fun.keycaps.join(
+					', '
+				)} yang bisa diseret dan dilempar."
 			></canvas>
 			<p
 				aria-hidden="true"

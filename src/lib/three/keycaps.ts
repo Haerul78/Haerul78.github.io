@@ -78,7 +78,14 @@ export function createKeycaps(canvas: HTMLCanvasElement, options: KeycapOptions)
 	sun.position.set(-5, 14, 6);
 	sun.castShadow = true;
 	sun.shadow.mapSize.set(2048, 2048);
-	Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 40 });
+	Object.assign(sun.shadow.camera, {
+		left: -14,
+		right: 14,
+		top: 14,
+		bottom: -14,
+		near: 1,
+		far: 40
+	});
 	sun.shadow.radius = 4;
 	scene.add(sun);
 
@@ -117,7 +124,10 @@ export function createKeycaps(canvas: HTMLCanvasElement, options: KeycapOptions)
 	const keys: Key[] = labels.map((label, i) => {
 		const color = PALETTE[i % PALETTE.length];
 		const side = new THREE.MeshStandardMaterial({ color: color.cap, roughness: 0.55 });
-		const top = new THREE.MeshStandardMaterial({ map: labelTexture(label, color.cap, color.text), roughness: 0.5 });
+		const top = new THREE.MeshStandardMaterial({
+			map: labelTexture(label, color.cap, color.text),
+			roughness: 0.5
+		});
 		// Urutan material BoxGeometry: +x, -x, +y (atas), -y, +z, -z
 		const mesh = new THREE.Mesh(geometry, [side, side, top, side, side, side]);
 		mesh.castShadow = true;
@@ -173,7 +183,11 @@ export function createKeycaps(canvas: HTMLCanvasElement, options: KeycapOptions)
 		keys.forEach(({ body }) => {
 			body.wakeUp();
 			body.applyImpulse(
-				new CANNON.Vec3((Math.random() - 0.5) * 6, 10 + Math.random() * 6, (Math.random() - 0.5) * 6),
+				new CANNON.Vec3(
+					(Math.random() - 0.5) * 6,
+					10 + Math.random() * 6,
+					(Math.random() - 0.5) * 6
+				),
 				new CANNON.Vec3((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4)
 			);
 		});
@@ -249,16 +263,26 @@ export function createKeycaps(canvas: HTMLCanvasElement, options: KeycapOptions)
 				if (dist > 3.2) return;
 				const force = (3.2 - dist) * 3.2;
 				body.wakeUp();
-				body.applyImpulse(new CANNON.Vec3((dx / (dist || 1)) * force * 0.6, force, (dz / (dist || 1)) * force * 0.6));
+				body.applyImpulse(
+					new CANNON.Vec3((dx / (dist || 1)) * force * 0.6, force, (dz / (dist || 1)) * force * 0.6)
+				);
 			});
 			start();
 			return;
 		}
 
 		const key = keys.find((k) => k.mesh === hit.object)!;
-		const local = key.body.pointToLocalFrame(new CANNON.Vec3(hit.point.x, hit.point.y, hit.point.z));
+		const local = key.body.pointToLocalFrame(
+			new CANNON.Vec3(hit.point.x, hit.point.y, hit.point.z)
+		);
 		jointBody.position.set(hit.point.x, Math.max(hit.point.y, 2.2), hit.point.z);
-		constraint = new CANNON.PointToPointConstraint(key.body, local, jointBody, new CANNON.Vec3(0, 0, 0), 60);
+		constraint = new CANNON.PointToPointConstraint(
+			key.body,
+			local,
+			jointBody,
+			new CANNON.Vec3(0, 0, 0),
+			60
+		);
 		world.addConstraint(constraint);
 		key.body.wakeUp();
 		canvas.setPointerCapture(e.pointerId);

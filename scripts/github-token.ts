@@ -11,9 +11,10 @@ export function githubToken(): string | null {
 	cached = process.env.GITHUB_TOKEN || null;
 	if (!cached) {
 		try {
-			cached = execSync('gh auth token', { stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 })
-				.toString()
-				.trim() || null;
+			cached =
+				execSync('gh auth token', { stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 })
+					.toString()
+					.trim() || null;
 		} catch {
 			cached = null;
 		}

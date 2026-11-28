@@ -16,7 +16,12 @@
 			<b>File → Export → glTF 2.0</b>, pilih format <b>glTF Binary (.glb)</b>, lalu unggah di sini.
 			Model otomatis ditaruh di tengah, diskalakan, dan bisa diputar pengunjung.
 		</p>
-		<Upload bind:value={profile.fun.heroModel} label="File .glb" accept=".glb,model/gltf-binary" preview="none" />
+		<Upload
+			bind:value={profile.fun.heroModel}
+			label="File .glb"
+			accept=".glb,model/gltf-binary"
+			preview="none"
+		/>
 	</section>
 
 	<section class="space-y-3">
@@ -38,6 +43,8 @@
 						.slice(0, 24))}
 			/>
 		</label>
-		<p class="text-xs text-smoke">Tulisan pendek paling bagus: 1–3 karakter, mis. inisial atau singkatan bahasa.</p>
+		<p class="text-xs text-smoke">
+			Tulisan pendek paling bagus: 1–3 karakter, mis. inisial atau singkatan bahasa.
+		</p>
 	</section>
 </div>

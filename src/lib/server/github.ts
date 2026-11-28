@@ -1,24 +1,27 @@
 /**
- * Mengambil data dari GitHub API saat build (prerender).
+ * Menggabungkan projects.json dengan data GitHub saat build (prerender).
  *
- * Tanpa token, GitHub membatasi 60 request/jam per IP. Itu cukup untuk
- * beberapa project, tapi kalau build sering gagal karena limit, jalankan
- * build dengan env GITHUB_TOKEN (di GitHub Actions sudah tersedia otomatis).
- * Di komputer sendiri, token dari `gh auth token` dipakai otomatis kalau ada.
+ * Tanpa token, GitHub membatasi 60 request/jam per IP. Di GitHub Actions token
+ * bawaan dipakai otomatis; di komputer sendiri token dari `gh auth token` dipakai kalau ada.
  */
-import { featuredProjects, githubUsername, projectsContent } from '#lib/data/projects.ts';
-import { githubToken } from '../../../scripts/github-token.ts';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { githubUsername, projectsContent } from '#lib/data/projects.ts';
+import { profile } from '#lib/data/profile.ts';
+import { skills } from '#lib/data/skills.ts';
 import type {
 	Activity,
-	ArchiveRepo,
-	FeaturedProjectConfig,
+	CategoryId,
+	CoverTheme,
 	LanguageShare,
 	Project,
-	Stat
+	ProjectEntry,
+	Stat,
+	TeamStats
 } from '#lib/types.ts';
+import { githubToken } from '../../../scripts/github-token.ts';
 
 interface GhUser {
-	login: string;
 	avatar_url: string;
 	html_url: string;
 	public_repos: number;
@@ -32,22 +35,24 @@ interface GhRepo {
 	html_url: string;
 	homepage: string | null;
 	language: string | null;
-	topics?: string[];
 	stargazers_count: number;
-	forks_count: number;
 	fork: boolean;
-	archived: boolean;
 	has_pages: boolean;
 	created_at: string;
 	pushed_at: string;
 	default_branch: string;
 }
 
+interface GhContributor {
+	login: string;
+	contributions: number;
+}
+
 const API = 'https://api.github.com';
 const cache = new Map<string, Promise<unknown>>();
 
-function gh<T>(path: string, accept = 'application/vnd.github+json'): Promise<T | null> {
-	const key = `${accept} ${path}`;
+function gh<T>(apiPath: string, accept = 'application/vnd.github+json'): Promise<T | null> {
+	const key = `${accept} ${apiPath}`;
 	if (!cache.has(key)) {
 		cache.set(
 			key,
@@ -60,14 +65,14 @@ function gh<T>(path: string, accept = 'application/vnd.github+json'): Promise<T 
 				const token = githubToken();
 				if (token) headers.Authorization = `Bearer ${token}`;
 				try {
-					const res = await fetch(`${API}${path}`, { headers });
+					const res = await fetch(`${API}${apiPath}`, { headers });
 					if (!res.ok) {
-						if (res.status !== 404) console.warn(`[github] ${res.status} ${path}`);
+						if (res.status !== 404) console.warn(`[github] ${res.status} ${apiPath}`);
 						return null;
 					}
 					return accept.includes('html') ? await res.text() : await res.json();
 				} catch (err) {
-					console.warn(`[github] gagal mengambil ${path}:`, err);
+					console.warn(`[github] gagal mengambil ${apiPath}:`, err);
 					return null;
 				}
 			})()
@@ -77,8 +82,15 @@ function gh<T>(path: string, accept = 'application/vnd.github+json'): Promise<T 
 }
 
 const getUser = () => gh<GhUser>(`/users/${githubUsername}`);
-const getRepos = () =>
-	gh<GhRepo[]>(`/users/${githubUsername}/repos?per_page=100&sort=pushed&type=owner`);
+const getRepos = async () =>
+	(
+		(await gh<GhRepo[]>(`/users/${githubUsername}/repos?per_page=100&sort=pushed&type=owner`)) ?? []
+	).filter((r) => !r.fork);
+const getLanguages = (repo: string) =>
+	gh<Record<string, number>>(`/repos/${githubUsername}/${repo}/languages`);
+
+const THEMES: CoverTheme[] = ['volt', 'ink', 'hot', 'fog', 'tang'];
+const lc = (s: string) => s.toLowerCase();
 
 function prettify(name: string) {
 	return name
@@ -87,75 +99,125 @@ function prettify(name: string) {
 		.trim();
 }
 
-function demoUrl(config: FeaturedProjectConfig, repo: GhRepo | undefined) {
-	if (config.demo) return config.demo;
-	if (repo?.homepage) return repo.homepage;
-	if (repo?.has_pages) return `https://${githubUsername.toLowerCase()}.github.io/${repo.name}/`;
-	return null;
+/** Tebakan kategori untuk repo yang belum diatur. Bisa diubah di admin. */
+function guessCategory(language: string | null): CategoryId {
+	switch (language) {
+		case 'Kotlin':
+		case 'Dart':
+		case 'Swift':
+			return 'mobile';
+		case 'C#':
+			return 'desktop';
+		case 'Python':
+		case 'Jupyter Notebook':
+			return 'ml';
+		case null:
+			return 'other';
+		default:
+			return 'web';
+	}
 }
 
-function toProject(config: FeaturedProjectConfig, repo: GhRepo | undefined): Project {
-	const title = config.title || prettify(config.repo);
+async function teamStats(repo: string): Promise<TeamStats | null> {
+	const list = await gh<GhContributor[]>(
+		`/repos/${githubUsername}/${repo}/contributors?per_page=100`
+	);
+	if (!list?.length) return null;
 	return {
-		repo: config.repo,
+		contributors: list.length,
+		myCommits: list.find((c) => lc(c.login) === lc(githubUsername))?.contributions ?? 0,
+		totalCommits: list.reduce((sum, c) => sum + c.contributions, 0)
+	};
+}
+
+async function toProject(
+	entry: ProjectEntry,
+	repo: GhRepo | undefined,
+	index: number
+): Promise<Project> {
+	const title = entry.title || prettify(entry.repo);
+	let tech = entry.tech?.filter(Boolean) ?? [];
+	if (!tech.length) {
+		const langs = await getLanguages(entry.repo);
+		tech = Object.entries(langs ?? {})
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, 4)
+			.map(([name]) => name);
+	}
+	const demo =
+		entry.demo ||
+		repo?.homepage ||
+		(repo?.has_pages ? `https://${lc(githubUsername)}.github.io/${repo.name}/` : '') ||
+		null;
+
+	return {
+		repo: entry.repo,
 		title,
-		tagline: config.tagline || title,
-		category: config.category || repo?.language || 'Project',
-		description:
-			config.description || repo?.description || 'Deskripsi belum ditulis. Cek repo-nya di GitHub.',
-		url: repo?.html_url ?? `https://github.com/${githubUsername}/${config.repo}`,
-		demo: demoUrl(config, repo),
+		tagline: entry.tagline || title,
+		category: entry.category || guessCategory(repo?.language ?? null),
+		featured: entry.visibility === 'featured',
+		description: entry.description || repo?.description || '',
+		url: repo?.html_url ?? `https://github.com/${githubUsername}/${entry.repo}`,
+		demo,
 		language: repo?.language ?? null,
-		topics: repo?.topics ?? [],
+		tech,
 		stars: repo?.stargazers_count ?? 0,
-		forks: repo?.forks_count ?? 0,
 		createdAt: repo?.created_at ?? null,
 		pushedAt: repo?.pushed_at ?? null,
-		cover: config.cover || null,
-		theme: config.theme || 'ink'
+		cover: entry.cover || null,
+		theme: entry.theme || THEMES[index % THEMES.length],
+		gallery: (entry.gallery ?? []).filter((g) => g.src),
+		team: await teamStats(entry.repo),
+		problem: entry.problem ?? '',
+		solution: entry.solution ?? '',
+		features: (entry.features ?? []).filter(Boolean),
+		role: entry.role ?? '',
+		process: entry.process ?? '',
+		results: entry.results ?? ''
 	};
 }
 
-export async function getFeaturedProjects(): Promise<Project[]> {
-	const repos = (await getRepos()) ?? [];
-	return featuredProjects.map((config) =>
-		toProject(
-			config,
-			repos.find((r) => r.name.toLowerCase() === config.repo.toLowerCase())
-		)
-	);
+/**
+ * Semua project yang tampil (pilihan + arsip), urut sesuai projects.json.
+ * Repo baru yang belum diatur ikut aturan `newRepos`.
+ */
+let projectsPromise: Promise<Project[]> | null = null;
+export function getProjects(): Promise<Project[]> {
+	projectsPromise ??= (async () => {
+		const repos = await getRepos();
+		const byName = new Map(repos.map((r) => [lc(r.name), r]));
+		const known = new Set(projectsContent.items.map((i) => lc(i.repo)));
+
+		const entries: ProjectEntry[] = projectsContent.items.filter((i) => i.visibility !== 'hidden');
+		if (projectsContent.newRepos === 'archive') {
+			for (const r of repos) {
+				if (!known.has(lc(r.name))) entries.push({ repo: r.name, visibility: 'archive' });
+			}
+		}
+
+		const list = await Promise.all(entries.map((e, i) => toProject(e, byName.get(lc(e.repo)), i)));
+		// Repo yang sudah dihapus dari GitHub tidak ditampilkan (kecuali GitHub tidak bisa diakses).
+		return list.filter((p) => byName.size === 0 || byName.has(lc(p.repo)));
+	})();
+	return projectsPromise;
 }
 
-export async function getHomeData() {
-	const [user, repos] = await Promise.all([getUser(), getRepos()]);
-	const own = (repos ?? []).filter((r) => !r.fork);
-	const projects = await getFeaturedProjects();
+/** Normalisasi nama teknologi untuk mencocokkan skill dengan project. */
+const norm = (s: string) => lc(s).replace(/[^a-z0-9#+]/g, '');
 
-	const lower = (names: string[]) => new Set(names.map((n) => n.toLowerCase()));
-	const featuredNames = lower(projects.map((p) => p.repo));
-	const archiveNames = lower(projectsContent.archive);
-	const hiddenNames = lower(projectsContent.hidden);
+/** Path PDF CV hanya dipakai kalau filenya benar-benar ada di folder static. */
+export function cvPath(): string | null {
+	if (!profile.cvUrl) return null;
+	const file = path.join(process.cwd(), 'static', profile.cvUrl.replace(/^\/+/, ''));
+	return existsSync(file) ? profile.cvUrl : null;
+}
 
-	// Repo yang belum pernah diatur di admin ikut aturan `newRepos`.
-	const inArchive = (name: string) => {
-		const n = name.toLowerCase();
-		if (featuredNames.has(n) || hiddenNames.has(n)) return false;
-		return archiveNames.has(n) || projectsContent.newRepos === 'archive';
-	};
+export async function getSiteData() {
+	const [user, repos, projects] = await Promise.all([getUser(), getRepos(), getProjects()]);
+	const visibleNames = new Set(projects.map((p) => lc(p.repo)));
 
-	const archive: ArchiveRepo[] = own
-		.filter((r) => inArchive(r.name))
-		.map((r) => ({
-			name: r.name,
-			description: r.description,
-			url: r.html_url,
-			language: r.language,
-			pushedAt: r.pushed_at
-		}));
-
-	// Terminal di hero hanya menampilkan repo yang memang kamu tampilkan.
-	const visible = own.filter((r) => featuredNames.has(r.name.toLowerCase()) || inArchive(r.name));
-	const activity: Activity[] = [...visible]
+	const activity: Activity[] = repos
+		.filter((r) => visibleNames.has(lc(r.name)))
 		.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
 		.slice(0, 5)
 		.map((r) => ({
@@ -164,28 +226,39 @@ export async function getHomeData() {
 			pushedAt: r.pushed_at
 		}));
 
-	const list = own;
-	const languages = new Set(list.map((r) => r.language).filter(Boolean));
-	const since = user ? new Date(user.created_at).getFullYear() : null;
+	// Bukti untuk tiap skill: project mana saja yang memakainya.
+	const skillProjects: Record<string, string[]> = {};
+	const allSkills = new Set([...skills.primary, ...skills.groups.flatMap((g) => g.items)]);
+	for (const skill of allSkills) {
+		const key = norm(skill);
+		skillProjects[skill] = projects
+			.filter(
+				(p) => p.tech.some((t) => norm(t) === key) || (p.language && norm(p.language) === key)
+			)
+			.map((p) => p.title);
+	}
 
+	const languages = new Set(repos.map((r) => r.language).filter(Boolean));
+	const since = user ? new Date(user.created_at).getFullYear() : null;
 	const stats: Stat[] = [
-		{ value: user?.public_repos ?? list.length, label: 'Repo publik' },
+		{ value: user?.public_repos ?? repos.length, label: 'Repo publik' },
 		{ value: languages.size, label: 'Bahasa dipakai' },
 		{
 			value: since ? Math.max(1, new Date().getFullYear() - since) : 0,
 			suffix: '+',
 			label: 'Tahun di GitHub'
 		},
-		{ value: projects.length, label: 'Project pilihan' }
+		{ value: projects.length, label: 'Project ditampilkan' }
 	].filter((s) => s.value > 0);
 
 	return {
 		avatar: user?.avatar_url ?? `https://github.com/${githubUsername}.png`,
 		githubUrl: user?.html_url ?? `https://github.com/${githubUsername}`,
+		cv: cvPath(),
 		projects,
-		archive,
 		activity,
-		stats
+		stats,
+		skillProjects
 	};
 }
 
@@ -193,25 +266,33 @@ export async function getHomeData() {
 function absolutizeReadme(html: string, repo: string, branch: string) {
 	const raw = `https://raw.githubusercontent.com/${githubUsername}/${repo}/${branch}/`;
 	const blob = `https://github.com/${githubUsername}/${repo}/blob/${branch}/`;
-	return html
-		// GitHub memberi prefix "user-content-" pada id heading; link "#..." butuh id aslinya.
-		.replace(/\sid="user-content-/g, ' id="')
-		.replace(/(<img[^>]*\ssrc=")(?!https?:|data:|\/\/)\.?\/?([^"]+)"/g, `$1${raw}$2"`)
-		.replace(/(<a[^>]*\shref=")(?!https?:|mailto:|#|\/\/)\.?\/?([^"]+)"/g, `$1${blob}$2"`);
+	return (
+		html
+			// GitHub memberi prefix "user-content-" pada id heading; link "#..." butuh id aslinya.
+			.replace(/\sid="user-content-/g, ' id="')
+			.replace(/(<img[^>]*\ssrc=")(?!https?:|data:|\/\/)\.?\/?([^"]+)"/g, `$1${raw}$2"`)
+			.replace(/(<a[^>]*\shref=")(?!https?:|mailto:|#|\/\/)\.?\/?([^"]+)"/g, `$1${blob}$2"`)
+			.replace(/<img /g, '<img loading="lazy" ')
+			// Turunkan level heading (h1 -> h3, dst.) supaya halaman tetap punya satu h1.
+			.replace(/<(\/?)h([1-6])\b/g, (_, slash, n) => `<${slash}h${Math.min(6, Number(n) + 2)}`)
+	);
 }
 
 export async function getProjectDetail(repoName: string) {
-	const projects = await getFeaturedProjects();
-	const index = projects.findIndex((p) => p.repo.toLowerCase() === repoName.toLowerCase());
+	const projects = await getProjects();
+	const index = projects.findIndex((p) => lc(p.repo) === lc(repoName));
 	if (index === -1) return null;
 	const project = projects[index];
 
-	const repos = (await getRepos()) ?? [];
+	const repos = await getRepos();
 	const branch = repos.find((r) => r.name === project.repo)?.default_branch ?? 'main';
 
 	const [langBytes, readme] = await Promise.all([
-		gh<Record<string, number>>(`/repos/${githubUsername}/${project.repo}/languages`),
-		gh<string>(`/repos/${githubUsername}/${project.repo}/readme`, 'application/vnd.github.html+json')
+		getLanguages(project.repo),
+		gh<string>(
+			`/repos/${githubUsername}/${project.repo}/readme`,
+			'application/vnd.github.html+json'
+		)
 	]);
 
 	const total = Object.values(langBytes ?? {}).reduce((a, b) => a + b, 0);
@@ -223,6 +304,7 @@ export async function getProjectDetail(repoName: string) {
 		project,
 		languages,
 		readme: readme ? absolutizeReadme(readme, project.repo, branch) : null,
+		prev: projects[(index - 1 + projects.length) % projects.length],
 		next: projects[(index + 1) % projects.length]
 	};
 }

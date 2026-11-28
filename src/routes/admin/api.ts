@@ -1,10 +1,24 @@
-import type { Profile, ProjectsContent } from '#lib/types.ts';
+import type {
+	Certification,
+	Education,
+	Experience,
+	JourneyStep,
+	ListContent,
+	Profile,
+	ProjectsContent,
+	SkillsContent
+} from '#lib/types.ts';
 
 const HEADERS = { 'x-cv-admin': '1' };
 
 export interface Content {
 	profile: Profile;
 	projects: ProjectsContent;
+	skills: SkillsContent;
+	experience: ListContent<Experience>;
+	education: ListContent<Education>;
+	certifications: ListContent<Certification>;
+	journey: ListContent<JourneyStep>;
 }
 
 export interface GhRepoLite {
@@ -45,8 +59,11 @@ export async function publishContent(): Promise<{ message: string; actionsUrl: s
 	return check(await fetch('/__admin/publish', { method: 'POST', headers: HEADERS }));
 }
 
-export async function uploadFile(file: File): Promise<string> {
-	const res = await fetch(`/__admin/upload?name=${encodeURIComponent(file.name)}`, {
+/** `dest: 'cv'` menyimpan ke static/cv/cv.pdf; selain itu ke static/uploads/. */
+export async function uploadFile(file: File, dest?: 'cv'): Promise<string> {
+	const params = new URLSearchParams({ name: file.name });
+	if (dest) params.set('dest', dest);
+	const res = await fetch(`/__admin/upload?${params}`, {
 		method: 'POST',
 		headers: HEADERS,
 		body: file
@@ -57,4 +74,28 @@ export async function uploadFile(file: File): Promise<string> {
 export async function fetchRepos(): Promise<GhRepoLite[]> {
 	const repos: GhRepoLite[] = await check(await fetch('/__admin/repos', { headers: HEADERS }));
 	return repos.filter((r) => !r.fork);
+}
+
+/** Textarea "satu baris = satu item" <-> array string. */
+export const toLines = (list: string[] | undefined) => (list ?? []).join('\n');
+export const fromLines = (text: string) =>
+	text
+		.split('\n')
+		.map((s) => s.trim())
+		.filter(Boolean);
+export const fromCommas = (text: string) =>
+	text
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean);
+
+/** Definisi kolom untuk ListEditor. */
+export interface Field {
+	key: string;
+	label: string;
+	type: 'text' | 'url' | 'textarea' | 'lines' | 'select';
+	placeholder?: string;
+	hint?: string;
+	options?: { id: string; label: string }[];
+	wide?: boolean;
 }

@@ -212,7 +212,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
 
 	function toLocal(e: PointerEvent) {
 		const r = canvas.getBoundingClientRect();
-		pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+		pointer.set(
+			((e.clientX - r.left) / r.width) * 2 - 1,
+			-((e.clientY - r.top) / r.height) * 2 + 1
+		);
 	}
 
 	const onMove = (e: PointerEvent) => {
@@ -296,7 +299,10 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
 		spin.position.y += (pointer.y * 0.12 * hover - spin.position.y) * 0.08;
 
 		// Arah kursor diubah ke ruang lokal blob supaya tonjolannya selalu menghadap kursor.
-		pull.set(pointer.x, pointer.y, 0.9).normalize().applyQuaternion(inverse.copy(spin.quaternion).invert());
+		pull
+			.set(pointer.x, pointer.y, 0.9)
+			.normalize()
+			.applyQuaternion(inverse.copy(spin.quaternion).invert());
 
 		for (const m of materials) {
 			m.uniforms.uTime.value = time;

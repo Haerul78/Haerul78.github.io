@@ -3,25 +3,28 @@
 	"initials": "HRN",
 	"role": "Fullstack developer",
 	"location": "Indonesia",
-	"headline": [
-		"I build",
-		"things",
-		"that",
-		"w{o}rk."
-	],
+	"headline": ["I build", "things", "that", "w{o}rk."],
 	"tag": "Fullstack developer dari Indonesia",
-	"intro": "Saya Haerul. Saya membangun aplikasi web, mobile, dan desktop, dari CRM percetakan sampai aplikasi pengolahan citra.",
+	"intro": "Saya membangun aplikasi web, Android, dan desktop. Project terbaru saya: Savora, platform resep yang tersambung ke toko bahan dan pembayaran Midtrans (Laravel + React, dikerjakan bersama tim), dan Mikro Photoshop, aplikasi pengolahan citra di C#.",
+	"focus": [
+		"Web fullstack: Laravel, React, TypeScript",
+		"Android: Kotlin & Jetpack Compose",
+		"Integrasi Supabase & payment gateway",
+		"Pengolahan citra digital"
+	],
 	"about": {
-		"title": [
-			"Code",
-			"by design."
+		"title": ["Code", "by design."],
+		"paragraphs": [
+			"Saya Haerul, developer dari Indonesia. Website pertama saya rilis di 2024: katalog hardware komputer dan website anime lewat GitHub Pages. Sejak itu saya pindah ke project yang lebih besar, termasuk Savora, platform resep dan belanja bahan yang saya kerjakan bersama tim di sisi web dan Android.",
+			"Cara kerja saya: pahami alurnya dari sisi pengguna, pecah jadi fitur kecil, lalu pilih stack yang paling pas. Di Mikro Photoshop, misalnya, logika pengolahan citra dipisah dari UI dan diproses di background thread supaya aplikasi tidak membeku saat mengolah gambar besar."
 		],
-		"text": "Saya suka mengubah masalah sehari-hari jadi aplikasi yang bisa dipakai. Biasanya saya mulai dari kebutuhan pengguna, lalu memilih stack yang paling pas: Laravel atau SvelteKit untuk web, Kotlin untuk Android, Python untuk eksperimen machine learning."
+		"careerGoal": ""
 	},
 	"availability": "Open to work",
 	"email": "",
-	"phone": "",
+	"whatsapp": "",
 	"cvUrl": "",
+	"siteUrl": "https://haerul78.github.io",
 	"socials": [
 		{
 			"label": "GitHub",
@@ -34,70 +37,6 @@
 		{
 			"label": "Instagram",
 			"url": ""
-		}
-	],
-	"skills": [
-		{
-			"group": "Web",
-			"items": [
-				"TypeScript",
-				"JavaScript",
-				"React",
-				"SvelteKit",
-				"Tailwind CSS",
-				"Express.js"
-			]
-		},
-		{
-			"group": "Backend",
-			"items": [
-				"PHP",
-				"Laravel",
-				"Node.js",
-				"MySQL"
-			]
-		},
-		{
-			"group": "Mobile & desktop",
-			"items": [
-				"Kotlin",
-				"Java",
-				"C# WinForms"
-			]
-		},
-		{
-			"group": "Data",
-			"items": [
-				"Python",
-				"Machine learning",
-				"Pengolahan citra"
-			]
-		}
-	],
-	"journey": [
-		{
-			"period": "2026",
-			"title": "Project yang dipakai orang",
-			"place": "Savora, Arknights Toolbox, Mikro Photoshop",
-			"text": "Membangun Savora (web Laravel + app Kotlin), situs referensi Arknights dengan React + TypeScript, dan merapikan aplikasi pengolahan citra Mikro Photoshop."
-		},
-		{
-			"period": "2025",
-			"title": "Fondasi fullstack",
-			"place": "React, Express, PHP, Laravel, Python",
-			"text": "Belajar terstruktur dari frontend sampai backend, membuat game 2D Body Defense dengan Java, aplikasi pengolahan citra dengan C#, dan CRM untuk percetakan."
-		},
-		{
-			"period": "2024",
-			"title": "Website pertama online",
-			"place": "EComputer, WatchAnime",
-			"text": "Merilis website katalog hardware komputer dan website anime lewat GitHub Pages."
-		},
-		{
-			"period": "2023",
-			"title": "Mulai di GitHub",
-			"place": "github.com/Haerul78",
-			"text": "Membuat akun GitHub dan mulai menyimpan semua latihan di sana."
 		}
 	],
 	"fun": {

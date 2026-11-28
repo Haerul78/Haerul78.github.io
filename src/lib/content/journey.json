@@ -1,0 +1,28 @@
+{
+	"items": [
+		{
+			"period": "2026",
+			"title": "Project tim & aplikasi yang lebih lengkap",
+			"place": "Savora (web & Android), Arknights Toolbox, Mikro Photoshop",
+			"text": "Mengerjakan Savora bersama tim: web Laravel + React dengan Supabase dan Midtrans, serta aplikasi Android dengan Jetpack Compose. Membangun situs referensi Arknights dengan React + TypeScript dan merapikan Mikro Photoshop."
+		},
+		{
+			"period": "2025",
+			"title": "Fondasi fullstack",
+			"place": "React, Express, PHP, Laravel, Python",
+			"text": "Belajar terstruktur dari frontend sampai backend, membuat game 2D Body Defense dengan Java, latihan regresi linear dengan Python, dan mulai membangun Mikro Photoshop dengan C#."
+		},
+		{
+			"period": "2024",
+			"title": "Website pertama online",
+			"place": "EComputer, WatchAnime",
+			"text": "Merilis website katalog hardware komputer dan website anime lewat GitHub Pages."
+		},
+		{
+			"period": "2023",
+			"title": "Mulai di GitHub",
+			"place": "github.com/Haerul78",
+			"text": "Membuat akun GitHub dan mulai menyimpan semua latihan di sana."
+		}
+	]
+}

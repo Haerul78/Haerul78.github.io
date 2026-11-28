@@ -1,62 +1,196 @@
 {
 	"githubUsername": "Haerul78",
 	"newRepos": "hidden",
-	"featured": [
+	"items": [
 		{
-			"repo": "Arknight-toolbox",
-			"title": "Arknights Toolbox",
-			"tagline": "Semua data operator dalam satu tab.",
-			"category": "Web app / Fan site",
-			"theme": "volt"
+			"repo": "Savora-Website",
+			"visibility": "featured",
+			"category": "web",
+			"title": "Savora",
+			"tagline": "Dari resep ke keranjang belanja.",
+			"theme": "fog",
+			"description": "Platform web untuk menemukan resep masakan Indonesia sekaligus membeli bahan-bahannya langsung, dari resep ke keranjang belanja dalam satu alur.",
+			"tech": [
+				"Laravel",
+				"PHP",
+				"React",
+				"Inertia.js",
+				"Tailwind CSS",
+				"Supabase",
+				"PostgreSQL",
+				"Midtrans Snap",
+				"Vite"
+			],
+			"features": [
+				"Jelajah resep, toko, dan beranda tanpa akun; login baru diminta saat menyimpan resep atau checkout",
+				"Daftar resep dengan filter kategori/kesulitan, pencarian real-time, dan checklist bahan interaktif",
+				"Toko bahan per kategori dengan filter harga dan keranjang yang mengelompokkan item per resep",
+				"Checkout dengan Midtrans Snap (sandbox) dan pengurangan stok otomatis saat pembayaran berhasil",
+				"Login/register lewat Supabase Auth, termasuk login dengan Google (OAuth)",
+				"Profil: data diri & alamat, riwayat pembayaran, resep tersimpan"
+			]
 		},
 		{
 			"repo": "mikro-photoshop-pcd",
+			"visibility": "featured",
+			"category": "desktop",
 			"title": "Mikro Photoshop",
 			"tagline": "Pengolahan citra, tanpa Photoshop.",
-			"category": "Desktop app / Image processing",
-			"theme": "ink"
+			"theme": "ink",
+			"description": "Aplikasi desktop pengolahan citra digital (C# WinForms, .NET Framework 4.7.2): filter, deteksi tepi, histogram, geometri, aritmatika citra, color slicing, dan Before/After.",
+			"tech": ["C#", ".NET Framework", "WinForms (.NET)"],
+			"features": [
+				"Filter dengan preview thumbnail: channel RGB, grayscale, threshold, negative, Gaussian blur, sharpen, histogram equalization, contrast stretching",
+				"Deteksi tepi Roberts, Prewitt, Sobel, dan Canny dengan threshold yang bisa diatur",
+				"Aritmatika citra (tambah, kurang, kali, bagi) dan geometri (rotasi, translasi, flip)",
+				"Color slicing, pewarnaan semu, dan peta warna dengan klik pada gambar",
+				"Histogram R, G, B, dan gray yang selalu mengikuti gambar",
+				"Undo/Redo hingga 20 langkah, zoom 5–400%, dan mode Before/After dengan garis pembanding"
+			],
+			"process": "Logika pengolahan citra dipisah dari UI (folder Imaging/), gambar disimpan sebagai array RGB 1D dan dikonversi lewat LockBits, dan pemrosesan berjalan di background thread supaya window tidak membeku saat mengolah gambar besar. Tampilan memakai gaya neumorphism dengan satu warna aksen."
 		},
 		{
-			"repo": "CRM_Percetakan",
-			"title": "CRM Percetakan",
-			"tagline": "Order cetak rapi dari masuk sampai selesai.",
-			"category": "Web app / CRM",
-			"theme": "hot"
-		},
-		{
-			"repo": "Savora-Website",
-			"title": "Savora",
-			"category": "Web app / Laravel",
-			"theme": "fog"
-		},
-		{
-			"repo": "BodyDefense",
-			"title": "Body Defense",
-			"tagline": "Sel darah putih vs. virus.",
-			"category": "Game / Java 2D",
-			"theme": "tang"
+			"repo": "Arknight-toolbox",
+			"visibility": "featured",
+			"category": "web",
+			"title": "Arknights Toolbox",
+			"tagline": "Semua data operator dalam satu tab.",
+			"theme": "volt",
+			"cover": "/projects/arknights/desktop-1.jpg",
+			"gallery": [
+				{
+					"src": "/projects/arknights/desktop-1.jpg",
+					"alt": "Halaman Materials di desktop: daftar material dengan pencarian dan filter tier"
+				},
+				{
+					"src": "/projects/arknights/desktop-tokens.jpg",
+					"alt": "Halaman Materials di desktop, bagian token dan material tingkat lanjut"
+				},
+				{
+					"src": "/projects/arknights/mobile-1.jpg",
+					"alt": "Halaman Materials di layar ponsel"
+				},
+				{
+					"src": "/projects/arknights/mobile-search.jpg",
+					"alt": "Pencarian material di layar ponsel"
+				}
+			],
+			"description": "Situs referensi fan-made untuk Arknights (server EN): cari operator, lihat bahan pembuat setiap material upgrade beserta siapa yang membutuhkannya, dan dengarkan soundtrack game.",
+			"tech": [
+				"React",
+				"TypeScript",
+				"Vite",
+				"Tailwind CSS",
+				"React Router",
+				"TanStack Query",
+				"Zustand",
+				"three.js"
+			],
+			"features": [
+				"Daftar operator dengan pencarian, filter kelas/rarity, dan pengurutan",
+				"Detail operator: atribut, jangkauan serangan, skill, talent, potensi, material promosi, modul, base skill, profil, dan art",
+				"Material upgrade sebagai bagan crafting per tier",
+				"Detail material: resep, operator yang membutuhkan, dan stage yang menjatuhkannya",
+				"Pemutar album dan lagu Monster Siren Records"
+			],
+			"process": "Data operator dan material dibuat dari tabel game resmi lewat script generate:data menjadi file JSON. Ikon dan art diunduh lewat script terpisah. Karena link lagu Monster Siren kedaluwarsa sekitar tiga jam, pemutar musik meminta link baru ke endpoint /api/song setiap kali lagu diputar."
 		},
 		{
 			"repo": "EComputer",
-			"theme": "volt"
+			"visibility": "featured",
+			"category": "web",
+			"title": "E-Computer",
+			"tagline": "Katalog hardware PC.",
+			"theme": "hot",
+			"tech": ["HTML & CSS", "JavaScript"]
+		},
+		{
+			"repo": "Savora-app",
+			"visibility": "archive",
+			"category": "mobile",
+			"title": "Savora Android",
+			"tagline": "Savora di saku.",
+			"description": "Aplikasi Android Savora dengan Kotlin dan Jetpack Compose, tersambung ke Supabase untuk data, autentikasi, dan realtime.",
+			"tech": ["Kotlin", "Jetpack Compose", "Material 3", "Supabase", "Ktor"]
+		},
+		{
+			"repo": "BodyDefense",
+			"visibility": "archive",
+			"category": "game",
+			"title": "Body Defense",
+			"tagline": "Sel darah putih vs. virus.",
+			"tech": ["Java"]
+		},
+		{
+			"repo": "WatchAnime-Website",
+			"visibility": "archive",
+			"category": "web",
+			"title": "WatchAnime",
+			"description": "Website daftar anime dengan HTML, CSS, dan JavaScript.",
+			"tech": ["HTML & CSS", "JavaScript"]
+		},
+		{
+			"repo": "Machine-Learning",
+			"visibility": "archive",
+			"category": "ml",
+			"title": "Regresi Linear",
+			"description": "Latihan regresi linear dengan Python dalam tiga versi: implementasi manual, dengan pandas, dan dengan scikit-learn.",
+			"tech": ["Python", "Regresi linear (scikit-learn, pandas)"]
+		},
+		{
+			"repo": "CRM_Percetakan",
+			"visibility": "archive",
+			"category": "web",
+			"title": "CRM Percetakan",
+			"description": "Proyek awal CRM untuk usaha percetakan dengan Next.js dan Supabase (halaman login dan daftar).",
+			"tech": ["Next.js", "React", "TypeScript", "Supabase", "Tailwind CSS"]
+		},
+		{
+			"repo": "WebProfil",
+			"visibility": "archive",
+			"category": "web",
+			"title": "WebProfil",
+			"tech": ["Tailwind CSS", "JavaScript"]
+		},
+		{
+			"repo": "Haerul78",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "belajar-github",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Whatsaap-Bot-Kuliah",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Learn-JavaScript",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Learn-PHP",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Learn-Laravel",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Learn-ExpressJS",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Learn-React",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "Python",
+			"visibility": "hidden"
+		},
+		{
+			"repo": "crm",
+			"visibility": "hidden"
 		}
-	],
-	"archive": [
-		"Savora-app",
-		"Machine-Learning",
-		"WatchAnime-Website",
-		"WebProfil"
-	],
-	"hidden": [
-		"Haerul78",
-		"belajar-github",
-		"Whatsaap-Bot-Kuliah",
-		"Learn-JavaScript",
-		"Learn-PHP",
-		"Learn-Laravel",
-		"Learn-ExpressJS",
-		"Learn-React",
-		"Python",
-		"crm"
 	]
 }

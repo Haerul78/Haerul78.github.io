@@ -5,12 +5,17 @@
 	import type { Activity, Stat } from '#lib/types.ts';
 	import ArrowCircle from './ArrowCircle.svelte';
 	import HeroScene from './HeroScene.svelte';
+	import CvButton from './CvButton.svelte';
+	import SocialLinks from './SocialLinks.svelte';
 
 	interface Props {
 		stats: Stat[];
 		activity: Activity[];
+		cv: string | null;
 	}
-	let { stats, activity }: Props = $props();
+	let { stats, activity, cv }: Props = $props();
+
+	const tagline = profile.headline.join(' ').replaceAll('{o}', 'o');
 
 	let root: HTMLElement;
 	let now = $state<number | null>(null);
@@ -56,7 +61,6 @@
 					0.7
 				);
 			});
-
 		});
 
 		return () => mm.revert();
@@ -65,57 +69,67 @@
 
 <section bind:this={root} class="mx-auto max-w-[90rem] px-5 pt-6 pb-16 sm:px-8 lg:px-12 lg:pt-10">
 	<div class="grid items-center gap-12 lg:grid-cols-12">
-		<!-- Kiri: judul -->
+		<!-- Kiri: nama, tagline, ajakan -->
 		<div class="lg:col-span-7">
-			<h1 class="type-display text-[clamp(4.25rem,10.5vw,10.5rem)]" aria-label={profile.headline.join(' ').replace('{o}', 'o')}>
-				{#each profile.headline as line, i (i)}
-					{@const parts = line.split('{o}')}
-					<span class="flex items-start gap-6" aria-hidden="true">
+			<h1 aria-label="{profile.name}. {tagline}">
+				<span data-fade class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-hidden="true">
+					<span class="text-[clamp(1.35rem,2.4vw,2rem)] font-black uppercase [font-stretch:80%]"
+						>{profile.name}</span
+					>
+					<span class="bg-volt px-2 py-1 type-label text-[0.7rem]" style="line-height:1.2"
+						>{profile.tag}</span
+					>
+				</span>
+				<span class="mt-4 block text-[clamp(4rem,8.6vw,9.5rem)] type-display" aria-hidden="true">
+					{#each profile.headline as line, i (i)}
+						{@const parts = line.split('{o}')}
 						<!-- overflow-hidden hanya di teks, supaya animasi naik "terpotong" rapi -->
 						<span class="block overflow-hidden pb-[0.04em]">
 							<span data-line class="block whitespace-nowrap">
 								{parts[0]}{#if parts.length > 1}<span
 										data-o
 										class="mx-[0.02em] inline-grid size-[0.74em] translate-y-[0.03em] place-items-center rounded-full border-[0.075em] border-ink align-top"
-										><svg viewBox="0 0 24 24" class="size-[0.38em]" fill="none" stroke="currentColor" stroke-width="3.2"
+										><svg
+											viewBox="0 0 24 24"
+											class="size-[0.38em]"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="3.2"
 											><path d="M7 17 17 7M8.5 7H17v8.5" stroke-linecap="square" /></svg
 										></span
 									>{parts[1]}{/if}
 							</span>
 						</span>
-						{#if i === 0}
-							<span
-								data-fade
-								class="type-label mt-[0.9em] hidden bg-volt px-2 py-1 text-[0.7rem] whitespace-nowrap sm:inline-block"
-								style="line-height:1.2"
-							>
-								{profile.tag}
-							</span>
-						{/if}
-					</span>
-				{/each}
+					{/each}
+				</span>
 			</h1>
 
-			<p data-fade class="mt-8 max-w-md text-base leading-relaxed sm:text-lg">
+			<p data-fade class="mt-6 max-w-lg text-base leading-relaxed sm:text-lg">
 				{profile.intro}
 			</p>
 
-			<a
-				data-fade
-				href="#work"
-				class="group mt-8 inline-flex items-center gap-3 text-sm font-bold uppercase"
-			>
-				<span class="bg-[linear-gradient(var(--color-volt),var(--color-volt))] bg-[length:100%_45%] bg-bottom bg-no-repeat px-1">
+			<div data-fade class="mt-6 flex flex-wrap items-center gap-3">
+				<a
+					href="#projects"
+					class="group inline-flex items-center gap-3 border-2 border-ink bg-volt px-5 py-2.5 text-xs font-bold uppercase transition-colors hover:bg-ink hover:text-volt"
+				>
 					Lihat project
-				</span>
-				<ArrowCircle class="transition-transform group-hover:rotate-45" />
-			</a>
+					<ArrowCircle size="xs" class="transition-transform group-hover:rotate-45" />
+				</a>
+				<CvButton {cv} />
+				<SocialLinks class="sm:ml-3" />
+			</div>
 
 			{#if stats.length}
 				<dl class="mt-14 grid grid-cols-2 gap-y-8 sm:grid-cols-4">
 					{#each stats as stat, i (stat.label)}
-						<div data-fade class="flex flex-col pr-6 {i > 0 ? 'sm:border-l sm:border-ink/20 sm:pl-6' : ''}">
-							<dt class="type-label order-last mt-2 max-w-[7rem] text-[0.65rem] text-smoke">{stat.label}</dt>
+						<div
+							data-fade
+							class="flex flex-col pr-6 {i > 0 ? 'sm:border-l sm:border-ink/20 sm:pl-6' : ''}"
+						>
+							<dt class="order-last mt-2 max-w-[7rem] type-label text-[0.65rem] text-smoke">
+								{stat.label}
+							</dt>
 							<dd class="text-4xl font-extrabold tracking-tight [font-stretch:80%]">
 								<span data-count={stat.value}>{stat.value}</span>{stat.suffix ?? ''}
 							</dd>
@@ -181,7 +195,9 @@
 			{/if}
 
 			<!-- Badge berputar -->
-			<div class="absolute top-[46%] right-[-2%] z-10 grid size-[28%] place-items-center rounded-full bg-volt">
+			<div
+				class="absolute top-[46%] right-[-2%] z-10 grid size-[28%] place-items-center rounded-full bg-volt"
+			>
 				<svg aria-hidden="true" viewBox="0 0 100 100" class="absolute inset-0 animate-spin-slow">
 					<defs>
 						<path id="badge-circle" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" />

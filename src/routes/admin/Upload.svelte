@@ -7,8 +7,9 @@
 		accept: string;
 		hint?: string;
 		preview?: 'image' | 'none';
+		dest?: 'cv';
 	}
-	let { value = $bindable(), label, accept, hint = '', preview = 'image' }: Props = $props();
+	let { value = $bindable(), label, accept, hint = '', preview = 'image', dest }: Props = $props();
 
 	let busy = $state(false);
 	let error = $state('');
@@ -20,7 +21,7 @@
 		busy = true;
 		error = '';
 		try {
-			value = await uploadFile(file);
+			value = await uploadFile(file, dest);
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
 		} finally {
