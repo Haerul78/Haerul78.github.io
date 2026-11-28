@@ -25,6 +25,9 @@
 		<h2 class="text-2xl font-black uppercase [font-stretch:75%]">Identitas & hero</h2>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="block text-sm font-semibold"
+				>Sapaan<input class={input} bind:value={profile.greeting} placeholder="Halo, saya" /></label
+			>
+			<label class="block text-sm font-semibold"
 				>Nama lengkap<input class={input} bind:value={profile.name} /></label
 			>
 			<label class="block text-sm font-semibold"

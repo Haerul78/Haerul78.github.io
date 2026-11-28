@@ -18,7 +18,7 @@ Online: **https://haerul78.github.io**
 | Pengalaman              | Kerja, magang, freelance, organisasi                          | `experience.json`                       |
 | Pendidikan & Sertifikat | Pendidikan, sertifikat, pelatihan, penghargaan, kompetisi     | `education.json`, `certifications.json` |
 | Perjalanan              | Timeline perkembangan teknis                                  | `journey.json`                          |
-| 3D                      | Model `.glb` hero, playground keycap                          | `profile.json`                          |
+| 3D                      | Model `.glb` & gambar fallback hero, playground keycap        | `profile.json`                          |
 
 3. Klik **Simpan** (Ctrl+S) untuk melihat hasilnya di website lokal, lalu **Publish** supaya website online ikut berubah.
 
@@ -41,9 +41,39 @@ Tab **Profil & CV** → **File CV (PDF)** → pilih file. File disimpan sebagai 
 (atau taruh manual di lokasi itu dan isi `"cvUrl": "/cv/cv.pdf"` di `profile.json`).
 Tombol **Download CV** hanya muncul kalau file tersebut benar-benar ada saat build.
 
-### Model 3D dari Blender
+### Hero 3D: Retro CRT Workshop (Blender)
 
-File → Export → glTF 2.0 → format **glTF Binary (.glb)**. Usahakan di bawah ~5 MB, lalu unggah lewat tab 3D.
+Hero memakai scene Threlte (three.js untuk Svelte) di `src/lib/components/3d/`.
+**Selama model belum ada, yang tampil adalah placeholder sementara** dari bentuk sederhana
+(`src/lib/three/crt/placeholder.ts`). Begitu file model ada, placeholder otomatis diganti.
+
+| File                                         | Wajib      | Keterangan                                                                 |
+| -------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `static/models/retro-workshop.glb`           | ya         | Model komposisi CRT dari Blender                                           |
+| `static/models/retro-workshop-fallback.webp` | disarankan | Gambar statis untuk tanpa-WebGL / hemat data (kalau kosong: ilustrasi SVG) |
+
+Cara mengganti: unggah lewat **/admin → tab 3D**, atau taruh file manual di lokasi di atas, lalu build/Publish.
+Keberadaan file dicek saat build, jadi website tidak pernah menautkan file yang tidak ada.
+
+Syarat model Blender:
+
+- Export: **File → Export → glTF 2.0**, format **glTF Binary (.glb)**, centang _Apply Modifiers_.
+  Kompresi **Draco** atau **Meshopt** didukung (decoder dimuat otomatis).
+- Ukuran: idealnya < 3 MB (maks ~6 MB). Tekstur maks 1024–2048 px, sebisanya WebP/KTX2.
+  Total poligon ± 50–150 ribu segitiga.
+- **Nama mesh layar** (mesh atau material diawali `Screen`):
+  - `Screen_Main` → terminal dengan aktivitas GitHub asli
+  - `Screen_Secondary` → screenshot project pilihan
+  - `Screen_<apa saja>` → pola layar CRT
+    Layar sebaiknya punya UV yang memenuhi area 0–1 (rasio ±4:3).
+- Skala & posisi bebas: model otomatis dipusatkan, diskalakan, dan dasarnya diletakkan di "lantai";
+  kamera membingkai ulang sesuai ukuran layar.
+- Material: Principled BSDF (MeshStandardMaterial). Tidak perlu lampu/kamera di file (dipakai dari scene).
+  Hindari shadow baked yang berat; bayangan kontak cukup digambar di tekstur.
+- Gambar fallback: render dari Blender (atau screenshot scene) ±1200×1000 px, export WebP kualitas ±80.
+
+Perilaku: desktop = interaktif (miring ±7° mengikuti kursor) + melayang; tablet/ponsel = resolusi lebih
+rendah, tanpa interaksi pointer; `prefers-reduced-motion` = statis; tanpa WebGL / hemat data = gambar statis.
 
 ## Struktur
 
@@ -52,7 +82,8 @@ src/lib/content/      Data (JSON) yang diedit lewat admin
 src/lib/data/         Modul TypeScript yang membaca data + label kategori
 src/lib/server/       Penggabungan data + GitHub API (hanya saat build)
 src/lib/components/   Komponen UI (Hero, About, Skills, ProjectCard, AllProjects, Resume, ...)
-src/lib/three/        Scene three.js (blob hero, playground keycap)
+src/lib/components/3d/ Scene hero Threlte (RetroWorkshop, CRTScene, CRTModel, lighting, fallback)
+src/lib/three/        Kode three.js murni (layar CRT, placeholder, playground keycap)
 src/routes/(site)/    Halaman publik: beranda & detail project
 src/routes/admin/     Panel admin (hanya aktif di dev)
 scripts/              API admin (Vite plugin) & helper token GitHub

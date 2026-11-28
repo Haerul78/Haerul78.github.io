@@ -45,7 +45,7 @@
 	{@html jsonLdTag}
 </svelte:head>
 
-<Hero stats={data.stats} activity={data.activity} cv={data.cv} />
+<Hero stats={data.stats} activity={data.activity} cv={data.cv} workshop={data.workshop} />
 
 <Marquee />
 

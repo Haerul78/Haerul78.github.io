@@ -4,46 +4,40 @@
 	import { profile } from '#lib/data/profile.ts';
 	import type { Activity, Stat } from '#lib/types.ts';
 	import ArrowCircle from './ArrowCircle.svelte';
-	import HeroScene from './HeroScene.svelte';
 	import CvButton from './CvButton.svelte';
 	import SocialLinks from './SocialLinks.svelte';
+	import RetroWorkshop from './3d/RetroWorkshop.svelte';
 
 	interface Props {
 		stats: Stat[];
 		activity: Activity[];
 		cv: string | null;
+		/** Aset scene 3D (null = belum ada, pakai placeholder/ilustrasi). */
+		workshop: {
+			model: string | null;
+			fallback: string | null;
+			preview: { src: string; title: string } | null;
+		};
 	}
-	let { stats, activity, cv }: Props = $props();
+	let { stats, activity, cv, workshop }: Props = $props();
 
 	const tagline = profile.headline.join(' ').replaceAll('{o}', 'o');
+	const screenContent = $derived({
+		activity: activity.map((a) => ({ hash: a.hash, repo: a.repo })),
+		preview: workshop.preview,
+		tagline
+	});
 
 	let root: HTMLElement;
-	let now = $state<number | null>(null);
-
-	const rtf = new Intl.RelativeTimeFormat('id', { numeric: 'auto', style: 'narrow' });
-	const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
-
-	function when(iso: string, current: number | null) {
-		if (current === null) return dateFmt.format(new Date(iso));
-		const days = Math.round((new Date(iso).getTime() - current) / 86_400_000);
-		if (Math.abs(days) < 30) return rtf.format(days, 'day');
-		const months = Math.round(days / 30);
-		if (Math.abs(months) < 12) return rtf.format(months, 'month');
-		return rtf.format(Math.round(days / 365), 'year');
-	}
-
 	const marqueeText = `${profile.availability} ✦ `.repeat(2);
 
 	onMount(() => {
-		now = Date.now();
-
 		const mm = gsap.matchMedia();
 		mm.add('(prefers-reduced-motion: no-preference)', () => {
 			const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.1 } });
 			tl.from('[data-line]', { yPercent: 105, stagger: 0.09 })
 				.from('[data-o]', { rotate: -180, scale: 0, duration: 0.9, ease: 'back.out(2)' }, 0.35)
-				.from('[data-blob]', { scale: 0.4, opacity: 0, duration: 1.6 }, 0.1)
-				.from('[data-terminal]', { y: 80, rotate: 14, opacity: 0, duration: 1 }, 0.55)
+				.from('[data-stage]', { y: 40, opacity: 0, duration: 1.4 }, 0.1)
 				.from('[data-fade]', { y: 16, opacity: 0, stagger: 0.06, duration: 0.8 }, 0.5);
 
 			// Angka statistik naik dari nol.
@@ -68,11 +62,14 @@
 </script>
 
 <section bind:this={root} class="mx-auto max-w-[90rem] px-5 pt-6 pb-16 sm:px-8 lg:px-12 lg:pt-10">
-	<div class="grid items-center gap-12 lg:grid-cols-12">
-		<!-- Kiri: nama, tagline, ajakan -->
-		<div class="lg:col-span-7">
-			<h1 aria-label="{profile.name}. {tagline}">
-				<span data-fade class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-hidden="true">
+	<div class="grid items-center gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
+		<!-- Kiri: sapaan, nama, tagline, ajakan -->
+		<div class="min-w-0 lg:col-span-6">
+			<h1 aria-label="{profile.greeting} {profile.name}. {tagline}">
+				<span data-fade class="block text-sm font-semibold text-smoke" aria-hidden="true"
+					>{profile.greeting}</span
+				>
+				<span data-fade class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2" aria-hidden="true">
 					<span class="text-[clamp(1.35rem,2.4vw,2rem)] font-black uppercase [font-stretch:80%]"
 						>{profile.name}</span
 					>
@@ -80,7 +77,7 @@
 						>{profile.tag}</span
 					>
 				</span>
-				<span class="mt-4 block text-[clamp(4rem,8.6vw,9.5rem)] type-display" aria-hidden="true">
+				<span class="mt-4 block text-[clamp(4rem,8vw,8.75rem)] type-display" aria-hidden="true">
 					{#each profile.headline as line, i (i)}
 						{@const parts = line.split('{o}')}
 						<!-- overflow-hidden hanya di teks, supaya animasi naik "terpotong" rapi -->
@@ -139,64 +136,27 @@
 			{/if}
 		</div>
 
-		<!-- Kanan: visual -->
-		<div class="relative mx-auto aspect-square w-full max-w-xl lg:col-span-5">
-			<!-- Globe wireframe -->
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 100 100"
-				class="absolute top-[2%] right-[2%] w-[30%] text-ink"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="0.6"
+		<!-- Kanan: Retro CRT Workshop (3D) -->
+		<div class="relative min-w-0 lg:col-span-6 lg:mt-14">
+			<div
+				data-stage
+				class="relative aspect-[5/4] w-full overflow-hidden bg-[radial-gradient(120%_90%_at_60%_35%,#1d2b45_0%,#121a2b_48%,#0b0f17_100%)] shadow-[10px_10px_0_var(--color-volt)]"
 			>
-				<circle cx="50" cy="50" r="46" />
-				<ellipse cx="50" cy="50" rx="18" ry="46" />
-				<ellipse cx="50" cy="50" rx="34" ry="46" />
-				<path d="M4 50h92M9 30h82M9 70h82M20 14h60M20 86h60M50 4v92" />
-			</svg>
-			<span aria-hidden="true" class="absolute top-[18%] right-[-2%] text-2xl font-light">+</span>
-
-			<!-- Blob 3D (three.js) -->
-			<div data-blob class="absolute inset-[-6%_-4%_6%_-4%]">
-				<HeroScene />
-			</div>
-
-			<!-- Terminal aktivitas GitHub -->
-			{#if activity.length}
+				<RetroWorkshop
+					modelUrl={workshop.model}
+					fallbackImage={workshop.fallback}
+					content={screenContent}
+				/>
+				<!-- Garis lantai & vignette tipis -->
 				<div
-					data-terminal
-					role="group"
-					aria-label="Aktivitas terbaru di GitHub"
-					class="absolute -bottom-[8%] -left-[4%] w-[min(78%,21rem)] -rotate-3 bg-ink p-4 font-mono text-[0.7rem] leading-relaxed text-paper shadow-[10px_10px_0_var(--color-volt)] sm:text-xs"
-				>
-					<span
-						aria-hidden="true"
-						class="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 rotate-2 bg-hot/80"
-					></span>
-					<p aria-hidden="true" class="mb-2 flex items-center gap-1.5 text-paper/50">
-						<span class="size-2 rounded-full bg-hot"></span>
-						<span class="size-2 rounded-full bg-tang"></span>
-						<span class="size-2 rounded-full bg-volt"></span>
-						<span class="ml-2">aktivitas terbaru di GitHub</span>
-					</p>
-					<p><span class="text-volt">$</span> git log --recent</p>
-					<ol>
-						{#each activity as item (item.repo)}
-							<li class="flex gap-2 whitespace-nowrap">
-								<span class="text-tang">{item.hash}</span>
-								<span class="min-w-0 truncate">{item.repo}</span>
-								<span class="ml-auto shrink-0 text-paper/50">{when(item.pushedAt, now)}</span>
-							</li>
-						{/each}
-					</ol>
-					<p><span class="text-volt">$</span> <span class="animate-blink">▍</span></p>
-				</div>
-			{/if}
+					aria-hidden="true"
+					class="pointer-events-none absolute inset-0 bg-[radial-gradient(transparent_55%,rgba(0,0,0,0.45))]"
+				></div>
+			</div>
 
 			<!-- Badge berputar -->
 			<div
-				class="absolute top-[46%] right-[-2%] z-10 grid size-[28%] place-items-center rounded-full bg-volt"
+				class="absolute -right-3 -bottom-10 z-10 grid size-28 place-items-center rounded-full bg-volt sm:-right-6 sm:size-32"
 			>
 				<svg aria-hidden="true" viewBox="0 0 100 100" class="absolute inset-0 animate-spin-slow">
 					<defs>

@@ -205,12 +205,19 @@ export function getProjects(): Promise<Project[]> {
 /** Normalisasi nama teknologi untuk mencocokkan skill dengan project. */
 const norm = (s: string) => lc(s).replace(/[^a-z0-9#+]/g, '');
 
-/** Path PDF CV hanya dipakai kalau filenya benar-benar ada di folder static. */
-export function cvPath(): string | null {
-	if (!profile.cvUrl) return null;
-	const file = path.join(process.cwd(), 'static', profile.cvUrl.replace(/^\/+/, ''));
-	return existsSync(file) ? profile.cvUrl : null;
+/** URL file di folder static/, hanya kalau filenya benar-benar ada saat build. */
+export function staticAsset(url: string): string | null {
+	if (!url) return null;
+	const file = path.join(process.cwd(), 'static', url.replace(/^\/+/, ''));
+	return existsSync(file) ? url : null;
 }
+
+/** Path PDF CV hanya dipakai kalau filenya benar-benar ada di folder static. */
+export const cvPath = () => staticAsset(profile.cvUrl);
+
+/** Lokasi tetap aset hero "Retro CRT Workshop" (lihat README). */
+export const WORKSHOP_MODEL = '/models/retro-workshop.glb';
+export const WORKSHOP_FALLBACK = '/models/retro-workshop-fallback.webp';
 
 export async function getSiteData() {
 	const [user, repos, projects] = await Promise.all([getUser(), getRepos(), getProjects()]);
@@ -255,6 +262,15 @@ export async function getSiteData() {
 		avatar: user?.avatar_url ?? `https://github.com/${githubUsername}.png`,
 		githubUrl: user?.html_url ?? `https://github.com/${githubUsername}`,
 		cv: cvPath(),
+		workshop: {
+			model: staticAsset(WORKSHOP_MODEL),
+			fallback: staticAsset(WORKSHOP_FALLBACK),
+			// Layar kedua menampilkan screenshot asli project pilihan pertama yang punya cover.
+			preview: (() => {
+				const p = projects.find((x) => x.featured && x.cover);
+				return p?.cover ? { src: p.cover, title: p.title } : null;
+			})()
+		},
 		projects,
 		activity,
 		stats,

@@ -59,8 +59,13 @@ export async function publishContent(): Promise<{ message: string; actionsUrl: s
 	return check(await fetch('/__admin/publish', { method: 'POST', headers: HEADERS }));
 }
 
-/** `dest: 'cv'` menyimpan ke static/cv/cv.pdf; selain itu ke static/uploads/. */
-export async function uploadFile(file: File, dest?: 'cv'): Promise<string> {
+export type UploadDest = 'cv' | 'model' | 'model-fallback';
+
+/**
+ * Tanpa `dest`: static/uploads/. `cv` -> static/cv/cv.pdf,
+ * `model` -> static/models/retro-workshop.glb, `model-fallback` -> ...-fallback.webp.
+ */
+export async function uploadFile(file: File, dest?: UploadDest): Promise<string> {
 	const params = new URLSearchParams({ name: file.name });
 	if (dest) params.set('dest', dest);
 	const res = await fetch(`/__admin/upload?${params}`, {
@@ -98,4 +103,9 @@ export interface Field {
 	hint?: string;
 	options?: { id: string; label: string }[];
 	wide?: boolean;
+}
+
+/** Ukuran (byte) aset hero 3D di disk, null = belum ada. */
+export async function workshopAssets(): Promise<{ model: number | null; fallback: number | null }> {
+	return check(await fetch('/__admin/assets', { headers: HEADERS }));
 }

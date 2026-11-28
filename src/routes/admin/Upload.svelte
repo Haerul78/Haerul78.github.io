@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { uploadFile } from './api.ts';
+	import { uploadFile, type UploadDest } from './api.ts';
 
 	interface Props {
 		value: string | undefined;
@@ -7,7 +7,7 @@
 		accept: string;
 		hint?: string;
 		preview?: 'image' | 'none';
-		dest?: 'cv';
+		dest?: UploadDest;
 	}
 	let { value = $bindable(), label, accept, hint = '', preview = 'image', dest }: Props = $props();
 
